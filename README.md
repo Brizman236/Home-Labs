@@ -1,8 +1,8 @@
-# 🛡️ Cybersecurity Labs — Portfolio de Labs en Cybersécurité
+# 🛡️ Labs de cybersécurité — portfolio de laboratoires
 
 Bienvenue dans mon dépôt de **labs pratiques en cybersécurité**.
 
-Ce dépôt regroupe l'ensemble de mes travaux pratiques organisés par **domaine de compétences**. Chaque dossier correspond à un pilier de la cybersécurité offensive et défensive : **sécurité réseau, gestion des identités et des accès (IAM), cryptographie & PKI**, et **détection d'incidents (Detection Engineering)**.
+Ce dépôt regroupe l'ensemble de mes travaux pratiques organisés par **domaine de compétences**. Chaque dossier correspond à un pilier de la cybersécurité offensive et défensive : **sécurité réseau, gestion des identités et des accès (IAM), cryptographie & PKI**, et **ingénierie de détection**.
 
 L'objectif est de **mettre en pratique des concepts théoriques** dans des environnements virtualisés réalistes, et de documenter chaque lab de manière claire et reproductible.
 
@@ -23,7 +23,7 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 
 ## 🗂️ Catalogue des labs
 
-### 01 — 🌐 Network Security
+### 01 — 🌐 Sécurité réseau
 
 | Lab | Description |
 |-----|-------------|
@@ -32,7 +32,7 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 
 ---
 
-### 02 — 🔑 Identity & Access Management (IAM)
+### 02 — 🔑 Gestion des identités et des accès (IAM)
 
 | Lab | Description |
 |-----|-------------|
@@ -43,17 +43,17 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 
 ---
 
-### 03 — 🔐 PKI & Cryptography
+### 03 — 🔐 PKI et cryptographie
 
 | Lab | Description |
 |-----|-------------|
 | [**PKI & TLS**](03-PKI-Cryptography/01-PKI-TLS/Partie%201.md) | Déploiement d'une **Infrastructure à Clés Publiques (PKI)**, émission de certificats, configuration **TLS**, et gestion des **CRL / OCSP**. |
-| [**PKI & Digital Signature**](03-PKI-Cryptography/02-PKI-Digital-Signature/Documentation.md) | Mise en pratique de la **signature numérique** : signature, vérification, et non-répudiation. |
+| [**PKI et signature numérique**](03-PKI-Cryptography/02-PKI-Digital-Signature/Documentation.md) | Mise en pratique de la **signature numérique** : signature, vérification, et non-répudiation. |
 | [**Python PKI**](03-PKI-Cryptography/03-Python-PKI/Docs.md) | Implémentation programmatique de concepts PKI avec **Python**. |
 
 ---
 
-### 04 — 🔎 Detection Engineering
+### 04 — 🔎 Ingénierie de détection
 
 | Lab | Description |
 |-----|-------------|
@@ -61,7 +61,7 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 
 ---
 
-## 🛠️ Environnement & Outils
+## 🛠️ Environnement et outils
 
 Tous les labs sont réalisés dans des environnements **virtualisés** (VMware / VirtualBox / Proxmox), avec les technologies suivantes :
 
@@ -82,7 +82,7 @@ Les dossiers sont numérotés (`01-`, `02-`, ...) pour refléter une **progressi
 
 ---
 
-## 📖 Comment naviguer
+## 📖 Comment parcourir le dépôt
 
 1. Choisissez un **domaine** dans le catalogue ci-dessus.
 2. Ouvrez le **`README.md`** du lab pour comprendre ses objectifs et son architecture.

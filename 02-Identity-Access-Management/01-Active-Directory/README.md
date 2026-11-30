@@ -178,4 +178,4 @@ Orientation : **SOC – Detection Engineering – Blue Team**
 
 ---
 
-🛡️ _Understanding AD attacks is the first step to securing it effectively._
+🛡️ _Comprendre les attaques contre Active Directory est la première étape pour mieux le sécuriser._

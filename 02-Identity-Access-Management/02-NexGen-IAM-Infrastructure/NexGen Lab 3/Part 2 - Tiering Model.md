@@ -1,16 +1,16 @@
 ## Introduction
-In [Part 1 - Emergency Audit](Part%201%20-%20Emergency%20Audit.md) , we audited the domain and discovered several critical vulnerabilities: Domain Admin credentials present on a standard workstation, non-gMSA service accounts, a flat OU structure, and hosts residing in the default `Computers` container.
+Dans la [partie 1 – Audit d’urgence](Part%201%20-%20Emergency%20Audit.md), nous avons audité le domaine et relevé plusieurs vulnérabilités critiques : des identifiants de Domain Admin présents sur un poste standard, des comptes de service qui ne sont pas des gMSA, une structure d’OU plate et des hôtes placés dans le conteneur `Computers` par défaut.
 
-In this lab, we will address these vulnerabilities by implementing Microsoft's Enterprise Access Model. The goal is to isolate administrative privileges, systems, and credentials into distinct security boundaries based on risk and criticality. The core principle is simple: **never expose high-privilege account credentials on lower-risk or standard computers**, ensuring that if a standard endpoint is compromised, attackers cannot harvest high-privilege credentials from memory.
+Dans ce lab, nous allons corriger ces vulnérabilités en mettant en œuvre l’Enterprise Access Model de Microsoft. L’objectif est de séparer les privilèges, les systèmes et les identifiants d’administration dans des périmètres de sécurité distincts, définis selon le risque et la criticité. Le principe central est simple : **ne jamais exposer les identifiants d’un compte fortement privilégié sur un ordinateur standard ou moins critique**. Ainsi, si un poste standard est compromis, un attaquant ne pourra pas extraire de la mémoire des identifiants à privilèges élevés.
 
-The implementation follows 4 main steps:
+La mise en œuvre suit quatre étapes principales :
 
 ---
 
-## Step 1: OU Restructuring
-From a security perspective, an Organizational Unit's (OU) primary role is not to reflect the corporate organizational chart, but to model security boundaries. Grouping objects of equal criticality into dedicated OUs allows us to apply tailored Group Policy Objects (GPOs) and delegation rules. 
+## Étape 1 : restructuration des OU
+Du point de vue de la sécurité, le rôle principal d’une unité d’organisation (OU) n’est pas de reproduire l’organigramme de l’entreprise, mais de représenter des périmètres de sécurité. Le regroupement d’objets de même criticité dans des OU dédiées permet d’appliquer des objets de stratégie de groupe (GPO) et des règles de délégation adaptés. 
 
-Below is the structure we will implement:
+Voici la structure que nous allons mettre en place :
 
 ```text
 DC=nexgen,DC=lab
@@ -37,82 +37,82 @@ DC=nexgen,DC=lab
 
 ```
 
-### Administrative Rules
+### Règles d’administration
 
-* **Tier Isolation:** Each Tier will have dedicated administrative accounts assigned strictly to manage its scope.
-* **Account Separation:** Administrators will maintain separate accounts: a standard account for daily tasks (e.g., email, web browsing) and dedicated administrative accounts for each Tier they manage.
-* **User Categorization:** All standard user accounts will be allocated under `Standard-Users` organized by department. Within each department, objects are classified by object type (user accounts in `Users`, security groups in `Groups`).
+* **Séparation des niveaux :** chaque niveau dispose de comptes d’administration dédiés, utilisés uniquement pour gérer son périmètre.
+* **Séparation des comptes :** les administrateurs utilisent des comptes distincts : un compte standard pour les tâches quotidiennes (courriel, navigation Web, par exemple) et un compte d’administration dédié pour chaque niveau qu’ils gèrent.
+* **Classement des utilisateurs :** tous les comptes utilisateurs standards sont placés sous `Standard-Users`, avec une organisation par service. Dans chaque service, les objets sont classés par type : comptes utilisateurs dans `Users` et groupes de sécurité dans `Groups`.
 
-The script for this step can be found [[../Ressources/Scripts/Phase2-Step1.ps1|Phase2-Step1]] .
-
----
-
-## Step 2: Privilege Separation & Delegation
-
-A major vulnerability in default Active Directory installations is reliance on a single, full-privilege `Domain Admin` or built-in `Administrator` account. Because this account is heavily targeted in cyberattacks, compromising it results in complete domain takeover.
-
-To reduce the attack surface, we restrict the daily use of Domain Admin accounts through three key controls:
-
-1. **Creating Dedicated Tier Accounts:** Provisioning explicit admin accounts for each Tier (e.g., `adm-user-t0`, `adm-user-t1`, `adm-user-t2`).
-2. **Creating Tier Security Groups:** Establishing administrative groups (`GG-T0-Admins`, `GG-T1-Admins`, and `GG-T2-Admins`).
-3. **Delegating Administrative Permissions:** Assigning granular rights directly to Tier groups without adding them to built-in high-privilege groups like `Domain Admins` or `Enterprise Admins`, adhering to the Principle of Least Privilege (PoLP).
-
-### Permission Delegation Breakdown
-
-* **Tier 0 (Identity & Control Plane):** Tier 0 administrators manage Domain Controllers, PKI, and Identity Providers. Because these components control identity across the entire domain, Tier 0 admins require full control over domain objects and reside in the `Domain Admins` group.
-* **Tier 1 (Servers & Applications):** Server administrators need to deploy databases, web applications (e.g., Gitea, Nextcloud), and line-of-business servers without requiring domain-wide authority. They are delegated rights only to create/manage Computer objects in `OU=NexGen-Tier1`, manage Group Managed Service Accounts (gMSAs), and control Tier 1 local administrator groups.
-* **Tier 2 (Endpoints & Helpdesk):** Helpdesk personnel support end-users and troubleshoot endpoints. They are granted permissions solely to reset end-user passwords, unlock user accounts, and join workstations to `OU=NexGen-Tier2`.
-
-The script for this step can be found [[../Ressources/Scripts/Phase2-Step2.ps1|Phase2-Step2]] .
+Le script de cette étape se trouve dans [[../Ressources/Scripts/Phase2-Step1.ps1|Phase2-Step1]].
 
 ---
 
-## Step 3: Deny Logon GPO Enforcement
+## Étape 2 : séparation des privilèges et délégation
 
-With administrative accounts created, we enforce restrictions to prevent Tier Administrators from authenticating to unauthorized Computer Tiers, blocking lateral movement and credential harvesting.
+Une vulnérabilité majeure des installations Active Directory par défaut réside dans la dépendance à un compte unique disposant de tous les privilèges, comme `Domain Admin` ou le compte intégré `Administrator`. Ces comptes étant fortement ciblés, leur compromission peut entraîner la prise de contrôle complète du domaine.
 
-### GPO Configuration
+Pour réduire la surface d’attaque, nous limitons l’usage quotidien des comptes Domain Admin au moyen de trois mesures :
 
-1. Open **Group Policy Management** (`gpmc.msc`).
-2. Under **Group Policy Objects**, create 3 GPOs: `Tier0-DenyLogon`, `Tier1-DenyLogon`, and `Tier2-DenyLogon`.
-3. For each policy, configure the following **User Rights Assignments** under:
+1. **Créer des comptes dédiés à chaque niveau :** provisionner des comptes d’administration distincts pour chaque niveau (par exemple, `adm-user-t0`, `adm-user-t1`, `adm-user-t2`).
+2. **Créer des groupes de sécurité par niveau :** mettre en place des groupes d’administration (`GG-T0-Admins`, `GG-T1-Admins` et `GG-T2-Admins`).
+3. **Déléguer les permissions d’administration :** attribuer des droits précis directement aux groupes de niveau, sans les ajouter à des groupes intégrés à privilèges élevés comme `Domain Admins` ou `Enterprise Admins`, conformément au principe du moindre privilège (PoLP).
+
+### Répartition des délégations de permissions
+
+* **Niveau 0 (identité et plan de contrôle) :** les administrateurs de niveau 0 gèrent les contrôleurs de domaine, la PKI et les fournisseurs d’identité. Comme ces composants contrôlent les identités dans l’ensemble du domaine, ces administrateurs ont le contrôle total des objets du domaine et appartiennent au groupe `Domain Admins`.
+* **Niveau 1 (serveurs et applications) :** les administrateurs de serveurs doivent pouvoir déployer des bases de données, des applications Web (Gitea ou Nextcloud, par exemple) et des serveurs métier sans disposer d’une autorité sur tout le domaine. Leurs droits se limitent à créer et gérer les objets ordinateur dans `OU=NexGen-Tier1`, à gérer les comptes de service gérés de groupe (gMSA) et à contrôler les groupes d’administrateurs locaux du niveau 1.
+* **Niveau 2 (postes et assistance) :** le personnel d’assistance aide les utilisateurs et dépanne leurs postes. Il reçoit uniquement les permissions nécessaires pour réinitialiser les mots de passe, déverrouiller les comptes et joindre des postes à `OU=NexGen-Tier2`.
+
+Le script de cette étape se trouve dans [[../Ressources/Scripts/Phase2-Step2.ps1|Phase2-Step2]].
+
+---
+
+## Étape 3 : application des GPO de refus d’ouverture de session
+
+Une fois les comptes d’administration créés, nous appliquons des restrictions qui empêchent les administrateurs d’un niveau de s’authentifier sur des ordinateurs d’un autre niveau non autorisé. Cela limite les déplacements latéraux et la collecte d’identifiants.
+
+### Configuration des GPO
+
+1. Ouvrir **Gestion de stratégie de groupe** (`gpmc.msc`).
+2. Dans **Objets de stratégie de groupe**, créer trois GPO : `Tier0-DenyLogon`, `Tier1-DenyLogon` et `Tier2-DenyLogon`.
+3. Pour chaque stratégie, configurer les **attributions des droits utilisateur** dans le chemin suivant :
 `Computer Configuration` > `Policies` > `Windows Settings` > `Security Settings` > `Local Policies` > `User Rights Assignment`:
-* **Deny log on locally** (`SeDenyInteractiveLogonRight`)
-* **Deny log on through Remote Desktop Services** (`SeDenyRemoteInteractiveLogonRight`)
-* **Deny log on as a batch job** (`SeDenyBatchLogonRight`)
-* **Deny log on as a service** (`SeDenyServiceLogonRight`)
+* **Refuser l’ouverture de session locale** (`SeDenyInteractiveLogonRight`)
+* **Refuser l’ouverture de session par les services Bureau à distance** (`SeDenyRemoteInteractiveLogonRight`)
+* **Refuser l’ouverture de session en tant que tâche** (`SeDenyBatchLogonRight`)
+* **Refuser l’ouverture de session en tant que service** (`SeDenyServiceLogonRight`)
 
 
-4. Populate each policy with the security groups from other tiers. For example, inside `Tier0-DenyLogon`, add `GG-T1-Admins` and `GG-T2-Admins` to the deny lists.
-5. Link each GPO to its target OU (e.g., link `Tier0-DenyLogon` to `OU=NexGen-Tier0` and the built-in `Domain Controllers` OU).
+4. Ajouter à chaque stratégie les groupes de sécurité des autres niveaux. Par exemple, dans `Tier0-DenyLogon`, ajouter `GG-T1-Admins` et `GG-T2-Admins` aux listes de refus.
+5. Lier chaque GPO à l’OU cible (par exemple, lier `Tier0-DenyLogon` à `OU=NexGen-Tier0` et à l’OU intégrée `Domain Controllers`).
 
 ---
 
-## Verification
+## Vérification
 
-Before applying the policies, a Tier 1 administrator account (`adm-eyawil-t1`) can successfully authenticate and log on to Tier 1 computer `NXG-WKS-FIN01` :
+Avant l’application des stratégies, le compte administrateur de niveau 1 (`adm-eyawil-t1`) peut s’authentifier et ouvrir une session sur l’ordinateur `NXG-WKS-FIN01` du même niveau :
 
-[Before Denying](https://ericyawilhit.netlify.app/videos/before-denygpo.mp4)
+[Avant le refus](https://ericyawilhit.netlify.app/videos/before-denygpo.mp4)
 
-After linking the `Tier0-DenyLogon` GPO and running `gpupdate /force`, logon attempts by `adm-eyawil-t1` to the Domain Controller are explicitly denied:
+Après avoir lié la GPO `Tier0-DenyLogon` et exécuté `gpupdate /force`, les tentatives d’ouverture de session de `adm-eyawil-t1` sur le contrôleur de domaine sont explicitement refusées :
 
 ![Pasted image 20260824223753](../../../Images/Pasted%20image%2020260824223753.png)
 
-[After Denying](https://ericyawilhit.netlify.app/videos/after-denygpo.mp4)
+[Après le refus](https://ericyawilhit.netlify.app/videos/after-denygpo.mp4)
 
 ___
-## Next Steps & Future Enhancements
+## Étapes suivantes et améliorations envisagées
 
-While OU restructuring and Deny Logon GPOs drastically reduce credential exposure, securing Active Directory is an iterative process. In **Part 3**, we will build upon this tiering foundation with the following enterprise controls:
+La restructuration des OU et les GPO de refus d’ouverture de session réduisent fortement l’exposition des identifiants, mais la sécurisation d’Active Directory est un processus continu. Dans la **partie 3**, nous nous appuierons sur ce modèle à niveaux pour mettre en place les mesures suivantes :
 
-1. **Deploying Group Managed Service Accounts (gMSAs):**
-   * Migrate vulnerable interactive service accounts to gMSAs to enforce 120-character automatic password rotation and restrict execution strictly to designated host SPNs.
+1. **Déployer des comptes de service gérés de groupe (gMSA) :**
+   * Migrer les comptes de service vulnérables vers des gMSA afin d’automatiser la rotation de mots de passe de 120 caractères et de limiter leur utilisation aux SPN des hôtes autorisés.
 
-2. **Implementing Windows LAPS:**
-   * Deploy LAPS across all Tier 1 servers and Tier 2 workstations to randomize local `Administrator` passwords, eliminating lateral movement via shared local credentials.
+2. **Mettre en place Windows LAPS :**
+   * Déployer LAPS sur les serveurs de niveau 1 et les postes de niveau 2 pour générer des mots de passe `Administrator` locaux distincts et limiter les déplacements latéraux fondés sur des identifiants locaux partagés.
 
-3. **Setting Up Authentication Policy Silos:**
-   * Configure Active Directory Authentication Policies and Silos to restrict Kerberos ticket issuance, ensuring Tier 0 accounts cannot authenticate to lower-tier service principal names (SPNs) even if network controls fail.
+3. **Configurer des silos de stratégie d’authentification :**
+   * Configurer les stratégies et silos d’authentification Active Directory pour restreindre l’émission des tickets Kerberos et empêcher les comptes de niveau 0 de s’authentifier auprès des noms principaux de service (SPN) de niveaux inférieurs, même en cas de défaillance des contrôles réseau.
 
-4. **SIEM Telemetry & Detection Engineering (Wazuh):**
-   * Integrate audit logging to monitor logon attempts across tiers. Configure alerts for failed authentication attempts (Event ID 4625) and explicit privilege escalations within administrative security groups.
+4. **Télémétrie SIEM et ingénierie de détection (Wazuh) :**
+   * Centraliser les journaux d’audit pour surveiller les tentatives d’ouverture de session entre les niveaux. Configurer des alertes sur les échecs d’authentification (événement 4625) et les élévations de privilèges dans les groupes de sécurité d’administration.
