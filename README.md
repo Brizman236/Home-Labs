@@ -38,8 +38,6 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 |-----|-------------|
 | [**Active Directory**](02-Identity-Access-Management/01-Active-Directory/README.md) | Déploiement d'un **Domain Controller Windows Server**, gestion des OU/utilisateurs, **tests de pénétration** avec Kali Linux, et **hardening via GPO**. |
 | [**NexGen IAM Infrastructure**](02-Identity-Access-Management/02-NexGen-IAM-Infrastructure/) | Mise en place d'une infrastructure **IAM moderne** : approche pipeline, étapes et labs pratiques. |
-| [**Hybrid Cloud Entra ID**](02-Identity-Access-Management/03-Hybrid-Cloud-EntraID/Documentation.md) | Intégration d'un environnement **hybride** : Active Directory on-premise synchronisé avec **Microsoft Entra ID** (Azure AD). |
-| [**IAM Theory**](02-Identity-Access-Management/IAM-Theory/) | Modules théoriques sur l'IAM : authentification, autorisation, JML (Joiner/Mover/Leaver), roadmap et plan d'action. |
 
 ---
 

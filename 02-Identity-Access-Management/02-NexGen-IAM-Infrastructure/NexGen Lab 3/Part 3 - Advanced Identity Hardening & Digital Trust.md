@@ -56,10 +56,10 @@ La migration nécessite plusieurs étapes :
 
 Nous avons vérifié que :
 
-- Le gMSA a bien été créé avec la classe `msDS-GroupManagedServiceCompte`.
+- Le gMSA a bien été créé avec la classe `msDS-GroupManagedServiceAccount`.
 - `NXG-SRV-APP01` est autorisé à récupérer son mot de passe géré.
 - Le gMSA a bien été installé sur `NXG-SRV-APP01`.
-- `Test-ADServiceCompte` a renvoyé `True`.
+- `Test-ADServiceAccount` a renvoyé `True`.
 - Le pool d’applications IIS utilise `NEXGEN\gmsa-nxg-webapp$`.
 - Les SPN HTTP sont associés au gMSA et ne sont plus détenus par l’ancien compte de service.
 
