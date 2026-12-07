@@ -37,7 +37,7 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 | Lab | Description |
 |-----|-------------|
 | [**Active Directory**](02-Identity-Access-Management/01-Active-Directory/README.md) | Déploiement d'un **Domain Controller Windows Server**, gestion des OU/utilisateurs, **tests de pénétration** avec Kali Linux, et **hardening via GPO**. |
-| [**NexGen IAM Infrastructure**](02-Identity-Access-Management/02-NexGen-IAM-Infrastructure/) | Mise en place d'une infrastructure **IAM moderne** : approche pipeline, étapes et labs pratiques. |
+| [**NexGen IAM Infrastructure**](02-Identity-Access-Management/02-NexGen-IAM-Infrastructure/README.md) | Mise en place d'une infrastructure **IAM moderne** : FreeIPA, Keycloak, Nextcloud, audit et durcissement Active Directory. |
 
 ---
 
@@ -45,9 +45,8 @@ L'objectif est de **mettre en pratique des concepts théoriques** dans des envir
 
 | Lab | Description |
 |-----|-------------|
-| [**PKI & TLS**](03-PKI-Cryptography/01-PKI-TLS/Partie%201.md) | Déploiement d'une **Infrastructure à Clés Publiques (PKI)**, émission de certificats, configuration **TLS**, et gestion des **CRL / OCSP**. |
-| [**PKI et signature numérique**](03-PKI-Cryptography/02-PKI-Digital-Signature/Documentation.md) | Mise en pratique de la **signature numérique** : signature, vérification, et non-répudiation. |
-| [**Python PKI**](03-PKI-Cryptography/03-Python-PKI/Docs.md) | Implémentation programmatique de concepts PKI avec **Python**. |
+| [**PKI & TLS**](03-PKI-Cryptography/01-PKI-TLS/README.md) | Déploiement d'une **Infrastructure à Clés Publiques (PKI)**, émission de certificats, configuration **TLS**, et gestion des **CRL / OCSP**. |
+| [**PKI et signature numérique**](03-PKI-Cryptography/02-PKI-Digital-Signature/README.md) | Mise en pratique de la **signature numérique** : signature, vérification, et non-répudiation. |
 
 ---
 
